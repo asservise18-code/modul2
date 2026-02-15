@@ -2,7 +2,7 @@ package com.example.modul2.controller;
 
 import com.example.modul2.dto.EmployeeRequestDto;
 import com.example.modul2.dto.EmployeeResponseDto;
-import com.example.modul2.serviсe.EmployeeService;
+import com.example.modul2.service.EmployeeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,8 +19,8 @@ public class EmployeeController {
 
     @PostMapping
     public ResponseEntity<?> create(@RequestBody EmployeeRequestDto dto) {
-            var result = service.create(dto);
-            return ResponseEntity.ok(result);
+        var result = service.create(dto);
+        return ResponseEntity.ok(result);
 
     }
 

@@ -1,31 +1,28 @@
 package com.example.modul2.repository;
 
+import com.example.modul2.exception.EmailException;
+import com.example.modul2.exception.IdException;
 import com.example.modul2.model.Employee;
+import lombok.Data;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.*;
 
+@Data
 @Repository
 public class EmployeeRepositoryImpl implements EmployeeRepository {
-
 
     private Map<Long, Employee> employees = new HashMap<>();
     private Long nextId = 1L;
 
-    public EmployeeRepositoryImpl() {}
-
     @Override
     public Employee create(Employee employee) {
         if (employee.getId() != null) {
-            throw new IllegalArgumentException("ID не должен быть задан при создании");
+            throw new IdException();
         }
 
         if (findByEmail(employee.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email уже используется");
+            throw new EmailException(employee.getEmail());
         }
 
         Long newId = nextId++;
@@ -45,19 +42,14 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
     @Override
     public Optional<Employee> findById(Long id) {
-        return employees.entrySet().stream()
-                .filter(entry -> entry.getKey().equals(id))
-                .map(Map.Entry::getValue)
-                .findFirst();
+        return Optional.ofNullable(employees.get(id));
     }
 
     @Override
-    public List<Employee> findAll(){
-        return employees.entrySet()
-                .stream()
-                .map(Map.Entry::getValue)
-                .collect(Collectors.toList());
+    public List<Employee> findAll() {
+        return new ArrayList<>(employees.values());
     }
+
     @Override
     public Optional<Employee> deleteById(Long id) {
         return findById(id)
@@ -66,13 +58,9 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
 
     @Override
     public Optional<Employee> findByEmail(String email) {
-        return employees.entrySet()
-                .stream()
-                .map(Map.Entry::getValue)      // Long,Employee → Employee
-                .filter(emp -> emp.getEmail() != null)
-                .filter(emp -> emp.getEmail().equalsIgnoreCase(email))
+        return employees.values().stream()
+                .filter(emp -> emp.getEmail() != null &&
+                        emp.getEmail().equalsIgnoreCase(email))
                 .findFirst();
     }
-
-
 }

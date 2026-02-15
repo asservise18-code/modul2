@@ -7,28 +7,24 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EmployeeMapper {
+
     public static Employee toEntity(EmployeeRequestDto dto) {
-
-        Employee employee = new Employee();
-        employee.setFirstName(dto.getFirstName());
-        employee.setLastName(dto.getLastName());
-        employee.setEmail(dto.getEmail());
-        employee.setPassword(dto.getPassword());
-        employee.setRole(dto.getRole());
-        return employee;
+        return Employee.builder()
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
+                .email(dto.getEmail())
+                .password(dto.getPassword())
+                .role(dto.getRole())
+                .build();
     }
 
-
-    public static EmployeeResponseDto toResponseDto(Employee employee){
-        EmployeeResponseDto dto = new EmployeeResponseDto();
-        dto.setId(employee.getId());
-        dto.setFirstName(employee.getFirstName());
-        dto.setLastName(employee.getLastName());
-        dto.setEmail(employee.getEmail());
-        dto.setRole(employee.getRole());
-        return dto;
-
+    public static EmployeeResponseDto toResponseDto(Employee employee) {
+        return EmployeeResponseDto.builder()
+                .id(employee.getId())
+                .firstName(employee.getFirstName())
+                .lastName(employee.getLastName())
+                .email(employee.getEmail())
+                .role(employee.getRole())
+                .build();
     }
-
-
 }

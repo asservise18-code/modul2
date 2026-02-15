@@ -1,15 +1,18 @@
-package com.example.modul2.serviсe;
+package com.example.modul2.service;
 
 import com.example.modul2.dto.EmployeeRequestDto;
 import com.example.modul2.dto.EmployeeResponseDto;
+import com.example.modul2.exception.EmailException;
+import com.example.modul2.exception.EmployeeIdException;
+import com.example.modul2.exception.PasswordException;
+import com.example.modul2.exception.RoleException;
 import com.example.modul2.mapper.EmployeeMapper;
 import com.example.modul2.model.Employee;
+import com.example.modul2.model.Role;
 import com.example.modul2.repository.EmployeeRepository;
-import com.example.modul2.repository.EmployeeRepositoryImpl;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class EmployeeService {
@@ -29,13 +32,14 @@ public class EmployeeService {
 
     private void validateCreateRequest(EmployeeRequestDto dto) {
         if (repository.findByEmail(dto.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email '" + dto.getEmail() + "' уже используется");
+            throw new EmailException(dto.getEmail());
         }
         if (dto.getPassword().length() < 6) {
-            throw new IllegalArgumentException("Пароль должен содержать минимум 6 символов");
+            throw new PasswordException();
         }
-        if (!"MANAGER".equalsIgnoreCase(dto.getRole()) && !"ADMIN".equalsIgnoreCase(dto.getRole())) {
-            throw new IllegalArgumentException("Роль должна быть MANAGER или ADMIN");
+        if (!dto.getRole().equals(Role.MANAGER) &&
+                !dto.getRole().equals(Role.ADMIN)) {
+            throw new RoleException();
         }
     }
 
@@ -44,7 +48,7 @@ public class EmployeeService {
         Employee employee = EmployeeMapper.toEntity(dto);
         employee.setId(id);
         Employee updated = repository.update(employee)
-                .orElseThrow(() -> new IllegalArgumentException("Сотрудник не найден: " + id));
+                .orElseThrow(() -> new EmployeeIdException(id));
         return EmployeeMapper.toResponseDto(updated);
     }
 
@@ -52,10 +56,10 @@ public class EmployeeService {
         repository.findByEmail(dto.getEmail())
                 .filter(emp -> !emp.getId().equals(id))
                 .ifPresent(emp -> {
-                    throw new IllegalArgumentException("Email '" + dto.getEmail() + "' уже используется");
+                    throw new EmailException(dto.getEmail());
                 });
         if (dto.getPassword().length() < 6) {
-            throw new IllegalArgumentException("Пароль должен содержать минимум 6 символов");
+            throw new PasswordException();
         }
     }
 
@@ -67,13 +71,13 @@ public class EmployeeService {
 
     public EmployeeResponseDto getById(Long id) {
         Employee employee = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Сотрудник не найден: " + id));
+                .orElseThrow(() -> new EmployeeIdException(id));
         return EmployeeMapper.toResponseDto(employee);
     }
 
     public void delete(Long id) {
         if (repository.deleteById(id).isEmpty()) {
-            throw new IllegalArgumentException("Сотрудник не найден: " + id);
+            throw new EmployeeIdException(id);
         }
     }
 }
